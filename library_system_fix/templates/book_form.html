@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block title %}{{ action }} Book — LibraMS{% endblock %}
+{% block page_title %}{{ action }} Book{% endblock %}
+
+{% block content %}
+<div class="breadcrumb">
+  <a href="{{ url_for('books') }}">Books</a>
+  <i class="fas fa-chevron-right" style="font-size:0.65rem;"></i>
+  <span>{{ action }} Book</span>
+</div>
+
+<div class="form-card">
+  <div style="margin-bottom:28px;">
+    <h2 style="font-family:'Playfair Display',serif;font-size:1.5rem;">
+      {% if action == 'Add' %}<i class="fas fa-plus-circle" style="color:var(--gold);"></i> Add New Book
+      {% else %}<i class="fas fa-edit" style="color:var(--sage);"></i> Update Book
+      {% endif %}
+    </h2>
+    <p style="color:#888;margin-top:6px;font-size:0.875rem;">Fill in the book details below.</p>
+  </div>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for cat, msg in messages %}
+      <div class="alert alert-{{ cat }}" style="margin-bottom:20px;">
+        <i class="fas fa-info-circle"></i> {{ msg }}
+      </div>
+    {% endfor %}
+  {% endwith %}
+
+  <form method="POST">
+    <div class="form-grid">
+      <div class="form-group">
+        <label>ISBN *</label>
+        <input type="text" name="isbn" class="form-input"
+               value="{{ book.isbn if book else '' }}"
+               {% if action == 'Update' %}readonly style="background:var(--cream);"{% endif %}
+               placeholder="978-x-xxx-xxxxx-x" required>
+      </div>
+      <div class="form-group">
+        <label>Category</label>
+        <select name="category" class="form-input">
+          <option value="">Select category…</option>
+          {% for cat in ['Fiction','Non-Fiction','Science','Computer Science','Mathematics','History','Biography','Medicine','Law','Engineering','Business','Philosophy','Art','Other'] %}
+          <option value="{{ cat }}" {% if book and book.category == cat %}selected{% endif %}>{{ cat }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group full">
+        <label>Book Title *</label>
+        <input type="text" name="title" class="form-input"
+               value="{{ book.title if book else '' }}"
+               placeholder="Full book title" required>
+      </div>
+      <div class="form-group">
+        <label>Author(s) *</label>
+        <input type="text" name="author" class="form-input"
+               value="{{ book.author if book else '' }}"
+               placeholder="e.g. John Smith" required>
+      </div>
+      <div class="form-group">
+        <label>Publisher</label>
+        <input type="text" name="publisher" class="form-input"
+               value="{{ book.publisher if book else '' }}"
+               placeholder="Publishing house">
+      </div>
+      <div class="form-group">
+        <label>Publication Year</label>
+        <input type="text" name="year" class="form-input"
+               value="{{ book.year if book else '' }}"
+               placeholder="e.g. 2022">
+      </div>
+      <div class="form-group">
+        <label>Total Copies</label>
+        <input type="number" name="copies" class="form-input" min="1"
+               value="{{ book.copies if book else 1 }}"
+               placeholder="How many copies?">
+      </div>
+      {% if action == 'Update' %}
+      <div class="form-group">
+        <label>Available Copies</label>
+        <input type="number" name="available" class="form-input" min="0"
+               value="{{ book.available if book else 1 }}">
+      </div>
+      <div class="form-group">
+        <label>Status</label>
+        <select name="status" class="form-input">
+          <option value="available" {% if book and book.status == 'available' %}selected{% endif %}>Available</option>
+          <option value="borrowed" {% if book and book.status == 'borrowed' %}selected{% endif %}>Borrowed</option>
+          <option value="unavailable" {% if book and book.status == 'unavailable' %}selected{% endif %}>Unavailable</option>
+        </select>
+      </div>
+      {% endif %}
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn {% if action == 'Add' %}btn-gold{% else %}btn-sage{% endif %}">
+        <i class="fas fa-{% if action == 'Add' %}plus{% else %}save{% endif %}"></i>
+        {{ action }} Book
+      </button>
+      <a href="{{ url_for('books') }}" class="btn btn-outline">
+        <i class="fas fa-times"></i> Cancel
+      </a>
+    </div>
+  </form>
+</div>
+{% endblock %}

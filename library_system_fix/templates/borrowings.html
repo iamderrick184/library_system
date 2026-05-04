@@ -1,0 +1,170 @@
+{% extends "base.html" %}
+{% block title %}Borrowings — LibraMS{% endblock %}
+{% block page_title %}Borrowings{% endblock %}
+
+{% block content %}
+
+<!-- Page header -->
+<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;">
+  <div>
+    <h2 style="font-family:'Playfair Display',serif;font-size:1.5rem;">Borrow &amp; Return</h2>
+    <p style="color:#888;font-size:0.875rem;margin-top:4px;">{{ borrowings|length }} record(s) found</p>
+  </div>
+  <button class="btn btn-gold" onclick="document.getElementById('borrow-modal').style.display='flex'">
+    <i class="fas fa-hand-holding-box"></i> Borrow a Book
+  </button>
+</div>
+
+<!-- Filter bar -->
+<form method="GET" style="margin-bottom:20px;">
+  <div class="search-bar" style="flex-wrap:wrap;">
+    <input type="text" name="search" class="search-input" placeholder="Search student or book…" value="{{ search }}">
+    <select name="status" class="search-input" style="min-width:160px;">
+      <option value="">All Status</option>
+      <option value="borrowed" {% if status_filter=='borrowed' %}selected{% endif %}>Borrowed</option>
+      <option value="returned" {% if status_filter=='returned' %}selected{% endif %}>Returned</option>
+    </select>
+    <button type="submit" class="btn btn-gold"><i class="fas fa-search"></i> Filter</button>
+    {% if search or status_filter %}
+    <a href="{{ url_for('borrowings') }}" class="btn btn-outline"><i class="fas fa-times"></i> Clear</a>
+    {% endif %}
+  </div>
+</form>
+
+<!-- Borrowings table -->
+<div class="table-card">
+  <table>
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Student</th>
+        <th>Book</th>
+        <th>Borrowed On</th>
+        <th>Due Date</th>
+        <th>Returned On</th>
+        <th>Status</th>
+        <th style="text-align:center;">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in borrowings %}
+      {% set is_overdue = (row.status == 'borrowed' and row.due_date and row.due_date < now_str) %}
+      <tr>
+        <td style="color:#bbb;font-size:0.78rem;">{{ row.id }}</td>
+        <td>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <div style="width:30px;height:30px;border-radius:50%;background:var(--ink);color:var(--gold);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.75rem;flex-shrink:0;">
+              {{ row.student_name[0]|upper }}
+            </div>
+            <div>
+              <strong style="font-size:0.875rem;">{{ row.student_name }}</strong>
+              <div style="font-size:0.72rem;color:#aaa;">{{ row.student_code }}</div>
+            </div>
+          </div>
+        </td>
+        <td>
+          <div style="font-size:0.875rem;font-weight:500;">{{ row.book_title }}</div>
+          <div style="font-size:0.75rem;color:#aaa;">{{ row.book_author }}</div>
+        </td>
+        <td style="color:#666;font-size:0.82rem;">{{ row.borrow_date[:10] }}</td>
+        <td style="font-size:0.82rem;">
+          <span style="color:{% if is_overdue %}var(--rust){% else %}var(--ink){% endif %};font-weight:{% if is_overdue %}600{% else %}400{% endif %};">
+            {{ row.due_date or '—' }}
+            {% if is_overdue %}<span style="font-size:0.7rem;margin-left:4px;background:#fdecea;color:var(--rust);padding:1px 6px;border-radius:10px;">Overdue</span>{% endif %}
+          </span>
+        </td>
+        <td style="color:#666;font-size:0.82rem;">{{ row.return_date[:10] if row.return_date else '—' }}</td>
+        <td>
+          {% if row.status == 'borrowed' %}
+            {% if is_overdue %}
+            <span class="badge" style="background:#fdecea;color:var(--rust);">Overdue</span>
+            {% else %}
+            <span class="badge badge-borrowed">Borrowed</span>
+            {% endif %}
+          {% else %}
+            <span class="badge badge-available">Returned</span>
+          {% endif %}
+        </td>
+        <td>
+          <div style="display:flex;gap:6px;justify-content:center;">
+            {% if row.status == 'borrowed' %}
+            <form method="POST" action="{{ url_for('return_book', brid=row.id) }}"
+                  onsubmit="return confirm('Mark this book as returned?')">
+              <button type="submit" class="btn btn-sm btn-sage" title="Mark Returned">
+                <i class="fas fa-undo"></i> Return
+              </button>
+            </form>
+            {% endif %}
+            <form method="POST" action="{{ url_for('delete_borrowing', brid=row.id) }}"
+                  onsubmit="return confirm('Delete this borrowing record? This cannot be undone.')">
+              <button type="submit" class="btn btn-sm btn-danger" title="Delete Record">
+                <i class="fas fa-trash"></i>
+              </button>
+            </form>
+          </div>
+        </td>
+      </tr>
+      {% else %}
+      <tr>
+        <td colspan="8" style="text-align:center;padding:60px;color:#bbb;">
+          <i class="fas fa-box-open" style="font-size:2.5rem;display:block;margin-bottom:12px;"></i>
+          {% if search or status_filter %}No records match your filters.{% else %}No borrowing records yet. Use the button above to borrow a book.{% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<!-- ─── Borrow Modal ─────────────────────────────────────────────────────── -->
+<div id="borrow-modal" style="display:none;position:fixed;inset:0;background:rgba(26,18,9,0.55);z-index:500;align-items:center;justify-content:center;">
+  <div style="background:white;border-radius:var(--radius);padding:36px;max-width:520px;width:90%;box-shadow:0 20px 60px rgba(0,0,0,0.3);position:relative;">
+    <button onclick="document.getElementById('borrow-modal').style.display='none'"
+            style="position:absolute;top:16px;right:16px;background:none;border:none;font-size:1.2rem;cursor:pointer;color:#bbb;">
+      <i class="fas fa-times"></i>
+    </button>
+    <h3 style="font-family:'Playfair Display',serif;font-size:1.25rem;margin-bottom:6px;">
+      <i class="fas fa-hand-holding-box" style="color:var(--gold);margin-right:8px;"></i>Borrow a Book
+    </h3>
+    <p style="color:#888;font-size:0.82rem;margin-bottom:24px;">Select a student and a book to issue a loan.</p>
+
+    <form method="POST" action="{{ url_for('borrow_book') }}">
+      <div style="display:flex;flex-direction:column;gap:16px;">
+
+        <div class="form-group">
+          <label>Student</label>
+          <select name="student_id" class="form-input" required>
+            <option value="">— Select student —</option>
+            {% for s in students %}
+            <option value="{{ s.id }}">{{ s.name }} ({{ s.student_id }})</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Book</label>
+          <select name="book_id" class="form-input" required>
+            <option value="">— Select available book —</option>
+            {% for b in books %}
+            <option value="{{ b.id }}">{{ b.title }} — {{ b.author }} ({{ b.available }} available)</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Due Date</label>
+          <input type="date" name="due_date" class="form-input" required
+                 min="{{ min_due_date }}">
+        </div>
+
+      </div>
+      <div style="display:flex;gap:12px;margin-top:24px;padding-top:20px;border-top:1px solid var(--mist);">
+        <button type="submit" class="btn btn-gold"><i class="fas fa-check"></i> Confirm Borrow</button>
+        <button type="button" class="btn btn-outline"
+                onclick="document.getElementById('borrow-modal').style.display='none'">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+{% endblock %}

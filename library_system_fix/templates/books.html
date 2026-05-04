@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block title %}Books — LibraMS{% endblock %}
+{% block page_title %}Books{% endblock %}
+
+{% block content %}
+<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;">
+  <div>
+    <h2 style="font-family:'Playfair Display',serif;font-size:1.5rem;">Book Catalogue</h2>
+    <p style="color:#888;font-size:0.875rem;margin-top:4px;">{{ books|length }} book(s) found</p>
+  </div>
+  <a href="{{ url_for('add_book') }}" class="btn btn-gold">
+    <i class="fas fa-plus"></i> Add Book
+  </a>
+</div>
+
+<!-- Filters -->
+<form method="GET" style="margin-bottom:20px;">
+  <div class="search-bar" style="flex-wrap:wrap;">
+    <input type="text" name="search" class="search-input" placeholder="Search by title, author, or ISBN…" value="{{ search }}">
+    <select name="category" class="search-input" style="min-width:180px;">
+      <option value="">All Categories</option>
+      {% for cat in categories %}
+      <option value="{{ cat.category }}" {% if selected_category == cat.category %}selected{% endif %}>{{ cat.category }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit" class="btn btn-gold"><i class="fas fa-search"></i> Filter</button>
+    {% if search or selected_category %}
+    <a href="{{ url_for('books') }}" class="btn btn-outline"><i class="fas fa-times"></i> Clear</a>
+    {% endif %}
+  </div>
+</form>
+
+<div class="table-card">
+  <table>
+    <thead>
+      <tr>
+        <th>ISBN</th>
+        <th>Title</th>
+        <th>Author</th>
+        <th>Category</th>
+        <th>Year</th>
+        <th>Copies</th>
+        <th>Available</th>
+        <th>Status</th>
+        <th style="text-align:center;">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for b in books %}
+      <tr>
+        <td><span style="font-family:monospace;font-size:0.78rem;color:#666;">{{ b.isbn }}</span></td>
+        <td>
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div style="width:34px;height:44px;background:var(--ink);border-radius:3px;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:2px 2px 6px rgba(0,0,0,0.2);">
+              <i class="fas fa-book" style="color:var(--gold);font-size:0.75rem;"></i>
+            </div>
+            <div>
+              <strong style="font-size:0.875rem;">{{ b.title }}</strong>
+              {% if b.publisher %}<div style="font-size:0.75rem;color:#aaa;">{{ b.publisher }}</div>{% endif %}
+            </div>
+          </div>
+        </td>
+        <td style="color:#555;">{{ b.author }}</td>
+        <td>
+          {% if b.category %}
+          <span style="background:var(--cream);padding:2px 10px;border-radius:20px;font-size:0.75rem;color:var(--ink);">{{ b.category }}</span>
+          {% else %}—{% endif %}
+        </td>
+        <td style="color:#888;">{{ b.year or '—' }}</td>
+        <td style="text-align:center;font-weight:600;">{{ b.copies }}</td>
+        <td style="text-align:center;">
+          <span style="font-weight:600;color:{% if b.available > 0 %}var(--sage){% else %}var(--rust){% endif %}">
+            {{ b.available }}
+          </span>
+        </td>
+        <td>
+          <span class="badge badge-{% if b.available > 0 %}available{% elif b.status == 'borrowed' %}borrowed{% else %}unavailable{% endif %}">
+            {% if b.available > 0 %}Available{% elif b.status == 'borrowed' %}Borrowed{% else %}Unavailable{% endif %}
+          </span>
+        </td>
+        <td>
+          <div style="display:flex;gap:6px;justify-content:center;">
+            <a href="{{ url_for('edit_book', bid=b.id) }}" class="btn btn-sm btn-sage" title="Edit">
+              <i class="fas fa-edit"></i> Edit
+            </a>
+            {% if b.available > 0 %}
+            <a href="{{ url_for('borrowings') }}" class="btn btn-sm btn-gold" title="Borrow">
+              <i class="fas fa-hand-holding-box"></i>
+            </a>
+            {% endif %}
+            <form method="POST" action="{{ url_for('delete_book', bid=b.id) }}"
+                  onsubmit="return confirm('Delete &quot;{{ b.title }}&quot;? This cannot be undone.')">
+              <button type="submit" class="btn btn-sm btn-danger">
+                <i class="fas fa-trash"></i>
+              </button>
+            </form>
+          </div>
+        </td>
+      </tr>
+      {% else %}
+      <tr>
+        <td colspan="9" style="text-align:center;padding:60px;color:#bbb;">
+          <i class="fas fa-book-open" style="font-size:2.5rem;display:block;margin-bottom:12px;"></i>
+          {% if search or selected_category %}No books match your filters.{% else %}No books in catalogue yet.{% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

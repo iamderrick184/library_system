@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}Students — LibraMS{% endblock %}
+{% block page_title %}Students{% endblock %}
+
+{% block content %}
+<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;">
+  <div>
+    <h2 style="font-family:'Playfair Display',serif;font-size:1.5rem;">Student Registry</h2>
+    <p style="color:#888;font-size:0.875rem;margin-top:4px;">{{ students|length }} student(s) found</p>
+  </div>
+  <a href="{{ url_for('register_student') }}" class="btn btn-primary">
+    <i class="fas fa-user-plus"></i> Register Student
+  </a>
+</div>
+
+<!-- Search -->
+<form method="GET" style="margin-bottom:20px;">
+  <div class="search-bar">
+    <input type="text" name="search" class="search-input" placeholder="Search by name, ID, or course…" value="{{ search }}">
+    <button type="submit" class="btn btn-gold"><i class="fas fa-search"></i> Search</button>
+    {% if search %}
+    <a href="{{ url_for('students') }}" class="btn btn-outline"><i class="fas fa-times"></i> Clear</a>
+    {% endif %}
+  </div>
+</form>
+
+<div class="table-card">
+  <table>
+    <thead>
+      <tr>
+        <th>Student ID</th>
+        <th>Name</th>
+        <th>Course</th>
+        <th>Year</th>
+        <th>Contact</th>
+        <th>Status</th>
+        <th>Registered</th>
+        <th style="text-align:center;">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for s in students %}
+      <tr>
+        <td><span style="font-family:monospace;background:var(--cream);padding:2px 8px;border-radius:4px;font-size:0.82rem;">{{ s.student_id }}</span></td>
+        <td>
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div style="width:32px;height:32px;border-radius:50%;background:var(--ink);color:var(--gold);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.78rem;flex-shrink:0;">
+              {{ s.name[0]|upper }}
+            </div>
+            <strong>{{ s.name }}</strong>
+          </div>
+        </td>
+        <td>{{ s.course or '—' }}</td>
+        <td>{{ s.year or '—' }}</td>
+        <td style="color:#666;font-size:0.8rem;">
+          {% if s.email %}<div>{{ s.email }}</div>{% endif %}
+          {% if s.phone %}<div>{{ s.phone }}</div>{% endif %}
+          {% if not s.email and not s.phone %}—{% endif %}
+        </td>
+        <td>
+          <span class="badge badge-{{ s.status }}">
+            {% if s.status == 'active' %}<i class="fas fa-circle" style="font-size:0.5rem;"></i> {% endif %}
+            {{ s.status|title }}
+          </span>
+        </td>
+        <td style="color:#888;font-size:0.8rem;">{{ s.registered_at[:10] }}</td>
+        <td>
+          <div style="display:flex;gap:6px;justify-content:center;">
+            <a href="{{ url_for('edit_student', sid=s.id) }}" class="btn btn-sm btn-sage" title="Edit">
+              <i class="fas fa-edit"></i> Edit
+            </a>
+            <form method="POST" action="{{ url_for('delete_student', sid=s.id) }}"
+                  onsubmit="return confirm('Delete {{ s.name }}? This cannot be undone.')">
+              <button type="submit" class="btn btn-sm btn-danger" title="Delete">
+                <i class="fas fa-trash"></i>
+              </button>
+            </form>
+          </div>
+        </td>
+      </tr>
+      {% else %}
+      <tr>
+        <td colspan="8" style="text-align:center;padding:60px;color:#bbb;">
+          <i class="fas fa-user-slash" style="font-size:2.5rem;display:block;margin-bottom:12px;"></i>
+          {% if search %}No students match "{{ search }}".{% else %}No students registered yet.{% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

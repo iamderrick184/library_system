@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — LibraMS{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="stat-grid">
+  <div class="stat-card gold">
+    <div class="stat-label">Total Books</div>
+    <div class="stat-value">{{ total_books }}</div>
+    <div style="font-size:0.78rem;color:#888;margin-top:4px;">In catalogue</div>
+    <i class="fas fa-books stat-icon"></i>
+  </div>
+  <div class="stat-card sage">
+    <div class="stat-label">Active Students</div>
+    <div class="stat-value">{{ active_students }}</div>
+    <div style="font-size:0.78rem;color:#888;margin-top:4px;">of {{ total_students }} total</div>
+    <i class="fas fa-user-graduate stat-icon"></i>
+  </div>
+  <div class="stat-card rust">
+    <div class="stat-label">Books Borrowed</div>
+    <div class="stat-value">{{ total_borrowed }}</div>
+    <div style="font-size:0.78rem;color:#888;margin-top:4px;">Currently out</div>
+    <i class="fas fa-hand-holding-box stat-icon"></i>
+  </div>
+  <div class="stat-card ink">
+    <div class="stat-label">Available Copies</div>
+    <div class="stat-value">{{ available_books }}</div>
+    <div style="font-size:0.78rem;color:#888;margin-top:4px;">Ready to borrow</div>
+    <i class="fas fa-check-circle stat-icon"></i>
+  </div>
+</div>
+
+<div style="display:grid;grid-template-columns:2fr 1fr;gap:24px;">
+  <!-- Recent Activity -->
+  <div class="table-card">
+    <div class="table-header">
+      <h3>Recent Borrowings</h3>
+      <a href="{{ url_for('books') }}" class="btn btn-outline btn-sm"><i class="fas fa-arrow-right"></i> View Books</a>
+    </div>
+    {% if recent_borrowings %}
+    <table>
+      <thead><tr><th>Student</th><th>Book</th><th>Date</th><th>Status</th></tr></thead>
+      <tbody>
+        {% for row in recent_borrowings %}
+        <tr>
+          <td><strong>{{ row.student_name }}</strong></td>
+          <td style="color:#666;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ row.title }}</td>
+          <td style="color:#888;font-size:0.8rem;">{{ row.borrow_date[:10] }}</td>
+          <td><span class="badge badge-{{ row.status }}">{{ row.status|title }}</span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div style="padding:40px;text-align:center;color:#bbb;">
+      <i class="fas fa-inbox" style="font-size:2.5rem;margin-bottom:12px;display:block;"></i>
+      No borrowings yet.
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Book Categories -->
+  <div class="table-card">
+    <div class="table-header">
+      <h3>By Category</h3>
+    </div>
+    <div style="padding:20px;">
+      {% if categories %}
+        {% for cat in categories %}
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--mist);">
+          <span style="font-size:0.875rem;color:var(--ink);">{{ cat.category or 'Uncategorised' }}</span>
+          <span style="background:var(--cream);color:var(--ink);padding:2px 10px;border-radius:20px;font-size:0.75rem;font-weight:600;">{{ cat.cnt }}</span>
+        </div>
+        {% endfor %}
+      {% else %}
+        <p style="color:#bbb;font-size:0.875rem;">No categories yet.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<!-- Quick Actions -->
+<div style="margin-top:24px;background:white;border-radius:14px;padding:24px;box-shadow:var(--shadow);border:1px solid var(--mist);">
+  <h3 style="font-family:'Playfair Display',serif;font-size:1.05rem;margin-bottom:16px;">Quick Actions</h3>
+  <div style="display:flex;gap:12px;flex-wrap:wrap;">
+    <a href="{{ url_for('register_student') }}" class="btn btn-primary"><i class="fas fa-user-plus"></i> Register Student</a>
+    <a href="{{ url_for('add_book') }}" class="btn btn-gold"><i class="fas fa-plus"></i> Add Book</a>
+    <a href="{{ url_for('borrowings') }}" class="btn btn-rust" style="background:var(--rust);color:white;"><i class="fas fa-hand-holding-box"></i> Borrow / Return</a>
+    <a href="{{ url_for('students') }}" class="btn btn-sage"><i class="fas fa-users"></i> View Students</a>
+    <a href="{{ url_for('books') }}" class="btn btn-outline"><i class="fas fa-books"></i> View Books</a>
+  </div>
+</div>
+{% endblock %}

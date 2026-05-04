@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Create Account — LibraMS</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+  :root{--ink:#1a1209;--gold:#c9922a;--gold-light:#e8b84b;--cream:#f5ead0;--mist:#e8dfc8;--parchment:#fdf6e3;}
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:'DM Sans',sans-serif;background:var(--ink);min-height:100vh;display:grid;grid-template-columns:1fr 1fr;}
+  .left-panel{background:linear-gradient(135deg,#1a1209 0%,#2d1e08 100%);display:flex;flex-direction:column;justify-content:center;padding:60px;position:relative;overflow:hidden;}
+  .left-panel::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 70% 60% at 30% 50%,rgba(201,146,42,0.1) 0%,transparent 70%);}
+  .panel-logo{font-family:'Playfair Display',serif;font-size:2rem;color:var(--gold);margin-bottom:60px;position:relative;display:flex;align-items:center;gap:12px;}
+  .panel-text{position:relative;}
+  .panel-text h1{font-family:'Playfair Display',serif;font-size:3rem;line-height:1.1;margin-bottom:20px;color:var(--parchment);}
+  .panel-text h1 em{font-style:italic;color:var(--gold);}
+  .panel-text p{color:rgba(232,223,200,0.5);font-size:1rem;line-height:1.7;max-width:360px;}
+  .perks{list-style:none;margin-top:32px;position:relative;}
+  .perks li{display:flex;align-items:center;gap:10px;color:rgba(232,223,200,0.6);font-size:0.875rem;margin-bottom:12px;}
+  .perks li i{color:var(--gold);width:16px;}
+
+  .right-panel{background:var(--parchment);display:flex;align-items:center;justify-content:center;padding:60px 40px;}
+  .auth-box{width:100%;max-width:420px;}
+  .auth-box h2{font-family:'Playfair Display',serif;font-size:2rem;color:var(--ink);margin-bottom:6px;}
+  .auth-box p{color:#888;font-size:0.9rem;margin-bottom:32px;}
+  .form-group{margin-bottom:16px;}
+  label{display:block;font-size:0.78rem;font-weight:600;text-transform:uppercase;letter-spacing:0.07em;color:#666;margin-bottom:6px;}
+  .input-wrap{position:relative;}
+  .input-wrap i{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:#bbb;font-size:0.9rem;}
+  input{width:100%;padding:12px 14px 12px 40px;border:1.5px solid var(--mist);border-radius:10px;font-family:'DM Sans',sans-serif;font-size:0.9rem;color:var(--ink);background:white;transition:border 0.2s;}
+  input:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,146,42,0.1);}
+  .btn-submit{width:100%;padding:13px;background:var(--gold);color:var(--ink);border:none;border-radius:10px;font-family:'DM Sans',sans-serif;font-size:0.95rem;font-weight:600;cursor:pointer;transition:all 0.2s;margin-top:8px;}
+  .btn-submit:hover{background:var(--gold-light);transform:translateY(-1px);box-shadow:0 8px 24px rgba(201,146,42,0.3);}
+  .auth-link{text-align:center;margin-top:18px;font-size:0.875rem;color:#888;}
+  .auth-link a{color:var(--gold);text-decoration:none;font-weight:500;}
+  .alert{padding:11px 16px;border-radius:8px;margin-bottom:16px;font-size:0.85rem;display:flex;align-items:center;gap:9px;}
+  .alert-danger{background:#fdecea;color:#c62828;border:1px solid #ef9a9a;}
+  .alert-success{background:#e8f5e9;color:#2e7d32;border:1px solid #a5d6a7;}
+  .back-link{display:inline-flex;align-items:center;gap:6px;color:rgba(232,223,200,0.4);text-decoration:none;font-size:0.8rem;margin-bottom:40px;transition:color 0.2s;position:relative;}
+  .back-link:hover{color:var(--gold);}
+</style>
+</head>
+<body>
+<div class="left-panel">
+  <div class="panel-logo"><i class="fas fa-book-open"></i> LibraMS</div>
+  <div class="panel-text">
+    <h1>Join the<br><em>library.</em></h1>
+    <p>Create your administrator account and take full control of your institution's library system.</p>
+    <ul class="perks">
+      <li><i class="fas fa-check-circle"></i> Unlimited book catalogue management</li>
+      <li><i class="fas fa-check-circle"></i> Student registration & tracking</li>
+      <li><i class="fas fa-check-circle"></i> Real-time borrowing dashboard</li>
+      <li><i class="fas fa-check-circle"></i> Secure role-based access</li>
+    </ul>
+  </div>
+</div>
+
+<div class="right-panel">
+  <div class="auth-box">
+    <a href="{{ url_for('landing') }}" class="back-link"><i class="fas fa-arrow-left"></i> Back to home</a>
+    <h2>Create Account</h2>
+    <p>Set up your library administrator profile.</p>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for cat, msg in messages %}
+        <div class="alert alert-{{ cat }}"><i class="fas fa-info-circle"></i> {{ msg }}</div>
+      {% endfor %}
+    {% endwith %}
+
+    <form method="POST">
+      <div class="form-group">
+        <label>Full Name</label>
+        <div class="input-wrap">
+          <i class="fas fa-user"></i>
+          <input type="text" name="name" placeholder="John Doe" required>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Email Address</label>
+        <div class="input-wrap">
+          <i class="fas fa-envelope"></i>
+          <input type="email" name="email" placeholder="you@institution.edu" required>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <div class="input-wrap">
+          <i class="fas fa-lock"></i>
+          <input type="password" name="password" placeholder="Min. 6 characters" required>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Confirm Password</label>
+        <div class="input-wrap">
+          <i class="fas fa-lock"></i>
+          <input type="password" name="confirm_password" placeholder="Repeat password" required>
+        </div>
+      </div>
+      <button type="submit" class="btn-submit"><i class="fas fa-user-plus"></i> &nbsp;Create Account</button>
+    </form>
+    <div class="auth-link">Already have an account? <a href="{{ url_for('login') }}">Sign in</a></div>
+  </div>
+</div>
+</body>
+</html>
